@@ -313,7 +313,14 @@ function mapRowToContact(row) {
     lastName: row.last_name || "",
     fullName: row.full_name || buildFullName(row.first_name, row.last_name),
     organisation: row.organisation || "",
-    telephone: row.telephone || row.phone || row.Telephone || row.Phone || "",
+    telephone:
+      row.mobile ||
+      row.telephone ||
+      row.phone ||
+      row.Mobile ||
+      row.Telephone ||
+      row.Phone ||
+      "",
     additionalTels: row.additional_tels || "",
     email: row.email || "",
     additionalEmails: row.additional_emails || "",
@@ -342,7 +349,6 @@ function mapRowToContact(row) {
     lastContactDate: row.last_contact_date || "",
   }
 }
-
 function mapContactToPayload(contact) {
   const fullName = buildFullName(
     contact.firstName,
@@ -470,8 +476,67 @@ function noContactBucket(contact, days) {
   return contact.lastContactedAt <= subtractDays(todayString(), days)
 }
 
+function LoginScreen() {
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [error, setError] = useState("")
+  const [loading, setLoading] = useState(false)
+
+  async function handleLogin(e) {
+    e.preventDefault()
+    setLoading(true)
+    setError("")
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    })
+
+    if (error) {
+      setError(error.message || "Login failed")
+    }
+
+    setLoading(false)
+  }
+
+  return (
+    <div style={styles.loginPage}>
+      <div style={styles.loginCard}>
+        <div style={styles.loginTitle}>Arkley Collector CRM</div>
+        <div style={styles.loginSubtitle}>Sign in to continue</div>
+
+        <form onSubmit={handleLogin} style={styles.loginForm}>
+          <input
+            style={styles.loginInput}
+            type="email"
+            placeholder="Email address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+
+          <input
+            style={styles.loginInput}
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+
+          <button style={styles.loginButton} type="submit" disabled={loading}>
+            {loading ? "Signing in..." : "Sign in"}
+          </button>
+
+          {error ? <div style={styles.loginError}>{error}</div> : null}
+        </form>
+      </div>
+    </div>
+  )
+}
 function App() {
   const fileInputRef = useRef(null)
+
+  const [session, setSession] = useState(null)
+  const [authLoading, setAuthLoading] = useState(true)
 
   const [contacts, setContacts] = useState([])
   const [selectedId, setSelectedId] = useState(null)
@@ -490,8 +555,42 @@ function App() {
   const [categoryPickerOpen, setCategoryPickerOpen] = useState(false)
 
   const [newContact, setNewContact] = useState(blankContact())
+const [isMobile, setIsMobile] = useState(window.innerWidth < 900)
 
+useEffect(() => {
+  function handleResize() {
+    setIsMobile(window.innerWidth < 900)
+  }
+
+  window.addEventListener("resize", handleResize)
+  return () => window.removeEventListener("resize", handleResize)
+}, [])
+
+useEffect(() => {
+  let mounted = true
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (mounted) {
+        setSession(data.session)
+        setAuthLoading(false)
+      }
+    })
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session)
+      setAuthLoading(false)
+    })
+
+    return () => {
+      mounted = false
+      subscription.unsubscribe()
+    }
+  }, [])  
   useEffect(() => {
+    if (!session) return
+
     async function loadContacts() {
       const rows = await fetchContactsFromSupabase()
       setContacts(rows)
@@ -499,8 +598,7 @@ function App() {
     }
 
     loadContacts()
-  }, [])
-
+  }, [session])
   const selectedContact =
     contacts.find((contact) => contact.id === selectedId) || null
 
@@ -770,9 +868,17 @@ function App() {
     : "#"
 
   const smsHref = selectedContact?.telephone ? `sms:${selectedContact.telephone}` : "#"
-  const mailHref = selectedContact?.email ? `mailto:${selectedContact.email}` : "#"
+const mailHref = selectedContact?.email ? `mailto:${selectedContact.email}` : "#"
 
-  return (
+if (authLoading) {
+  return <div style={styles.loadingScreen}>Loading...</div>
+}
+
+if (!session) {
+  return <LoginScreen />
+}
+
+return (
     <div style={styles.page}>
       <input
         ref={fileInputRef}
@@ -791,17 +897,30 @@ function App() {
         </div>
 
         <div style={styles.topbarActions}>
-          <button style={styles.secondaryButton} onClick={triggerImport}>
-            Import CSV
-          </button>
-          <button style={styles.secondaryButton} onClick={downloadTemplate}>
-            CSV Template
-          </button>
-          <button style={styles.secondaryButton} onClick={exportData}>
-            Export Data
-          </button>
-        </div>
-      </div>
+  <div style={{ fontSize: 13, color: "#64748b", marginRight: 8 }}>
+    {session?.user?.email}
+  </div>
+
+  <button style={styles.secondaryButton} onClick={triggerImport}>
+    Import CSV
+  </button>
+
+  <button style={styles.secondaryButton} onClick={downloadTemplate}>
+    CSV Template
+  </button>
+
+  <button style={styles.secondaryButton} onClick={exportData}>
+    Export Data
+  </button>
+
+  <button
+    style={styles.secondaryButton}
+    onClick={() => supabase.auth.signOut()}
+  >
+    Sign out
+  </button>
+</div>
+</div>
 
       <div style={styles.statsGrid}>
         <StatCard label="Collectors" value={contacts.length} />
@@ -813,7 +932,7 @@ function App() {
         />
       </div>
 
-      <div style={styles.mainGrid}>
+      <div style={isMobile ? styles.mainGridMobile : styles.mainGrid}>
         <div style={styles.panel}>
           <div style={styles.panelTitle}>Collectors</div>
 
@@ -1552,6 +1671,71 @@ function statusPill(status) {
 }
 
 const styles = {
+  loadingScreen: {
+    minHeight: "100vh",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    background: "#f5f7fb",
+    color: "#15263a",
+    fontFamily:
+      'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  },
+  loginPage: {
+    minHeight: "100vh",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    background: "#f5f7fb",
+    padding: 24,
+  },
+  loginCard: {
+    width: "100%",
+    maxWidth: 420,
+    background: "#fff",
+    border: "1px solid #e6ebf2",
+    borderRadius: 20,
+    padding: 24,
+    boxShadow: "0 8px 30px rgba(15, 23, 42, 0.04)",
+  },
+  loginTitle: {
+    fontSize: 30,
+    fontWeight: 800,
+    marginBottom: 6,
+  },
+  loginSubtitle: {
+    color: "#64748b",
+    fontSize: 14,
+    marginBottom: 18,
+  },
+  loginForm: {
+    display: "grid",
+    gap: 12,
+  },
+  loginInput: {
+    width: "100%",
+    boxSizing: "border-box",
+    border: "1px solid #d9e1ec",
+    borderRadius: 12,
+    padding: "11px 12px",
+    fontSize: 14,
+    background: "#fff",
+    outline: "none",
+  },
+  loginButton: {
+    border: "none",
+    background: "#111827",
+    color: "#fff",
+    borderRadius: 12,
+    padding: "12px 14px",
+    fontWeight: 700,
+    cursor: "pointer",
+    fontSize: 14,
+  },
+  loginError: {
+    color: "#b42318",
+    fontSize: 14,
+  },
   page: {
     background: "#f5f7fb",
     minHeight: "100vh",
@@ -1605,11 +1789,16 @@ const styles = {
     fontSize: 14,
   },
   mainGrid: {
-    display: "grid",
-    gridTemplateColumns: "340px 1fr 360px",
-    gap: 20,
-    alignItems: "start",
-  },
+  display: "grid",
+  gridTemplateColumns: "340px 1fr 360px",
+  gap: 20,
+  alignItems: "start",
+},
+mainGridMobile: {
+  display: "grid",
+  gridTemplateColumns: "1fr",
+  gap: 16,
+},
   rightColumn: {
     display: "grid",
     gap: 20,
@@ -1952,5 +2141,4 @@ const styles = {
     textDecoration: "none",
   },
 }
-
 export default App
