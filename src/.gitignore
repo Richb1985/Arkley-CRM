@@ -1,0 +1,5 @@
+.build-test/
+.build-test-mailchimp/
+.tmp-dist/
+Open Arkley CRM.command
+simple-crm-dev.config.mjs
