@@ -2105,6 +2105,12 @@
   gap: 14px;
 }
 
+.pipeline-cell::before,
+.client-work-cell::before,
+.opportunity-work-cell::before {
+  content: none;
+}
+
 .pipeline-avatar {
   width: 50px;
   height: 50px;
@@ -2317,33 +2323,107 @@
 @media (max-width: 760px) {
   .main-panel,
   .sidebar {
-    padding: 18px;
+    padding: 16px;
+  }
+
+  .sidebar {
+    gap: 16px;
+    border-right: none;
+    border-bottom: 1px solid rgba(71, 88, 107, 0.08);
+  }
+
+  .brand-block {
+    gap: 12px;
+  }
+
+  .brand-logo {
+    width: 132px;
+  }
+
+  .brand-block-copy {
+    gap: 4px;
+  }
+
+  .brand-block p {
+    display: none;
+  }
+
+  .nav-stack {
+    flex-direction: row;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .nav-stack::-webkit-scrollbar,
+  .pipeline-filter-tabs::-webkit-scrollbar,
+  .pipeline-action-stack::-webkit-scrollbar,
+  .chip-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-button,
+  .pipeline-filter-tab,
+  .filter-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .nav-button {
+    border: 1px solid rgba(71, 88, 107, 0.1);
+    background: #f7f9fb;
+  }
+
+  .sidebar-footer {
+    margin-top: 0;
+    flex-direction: row;
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .signed-in-panel {
+    flex: 1 1 220px;
+  }
+
+  .sidebar-footer .ghost-button.block {
+    width: auto;
   }
 
   .page-header,
   .section-card-header,
-  .dashboard-card-header {
+  .dashboard-card-header,
+  .page-header-actions,
+  .dashboard-card-actions,
+  .button-row,
+  .opportunity-inline-controls,
+  .dashboard-inline-actions-card {
     flex-direction: column;
+    align-items: stretch;
   }
 
   .metric-grid,
-  .two-column-grid,
   .summary-bar,
   .admin-summary,
   .three-column-grid,
-  .filter-grid,
-  .import-mapping-grid,
   .prospect-strip,
   .client-filter-grid,
   .opportunity-message-grid,
   .client-editor-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .two-column-grid,
+  .filter-grid,
+  .import-mapping-grid,
+  .whatsapp-preview-media-row,
+  .artwork-preview-card {
     grid-template-columns: 1fr;
   }
 
   .signature-card,
   .signature-review-card,
-  .auth-analysis-hero,
-  .artwork-preview-card {
+  .auth-analysis-hero {
     grid-template-columns: 1fr;
   }
 
@@ -2355,6 +2435,47 @@
 
   .import-preview-meta {
     flex-direction: column;
+  }
+
+  .section-card,
+  .dashboard-card,
+  .metric-tile,
+  .opportunity-summary-card {
+    padding: 16px;
+  }
+
+  .pipeline-toolbar,
+  .pipeline-toolbar-left,
+  .pipeline-toolbar-right {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pipeline-filter-tabs,
+  .pipeline-action-stack,
+  .chip-row,
+  .artist-match-pill-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .pipeline-search,
+  .pipeline-sort {
+    width: 100%;
+  }
+
+  .pipeline-search input,
+  .pipeline-sort select,
+  .pipeline-inline-select,
+  .inline-select.wide {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .client-field-filter-form label {
+    min-width: 0;
+    flex: 1 1 100%;
   }
 
   .pipeline-table-head {
@@ -2371,25 +2492,86 @@
 
   .pipeline-row {
     grid-template-columns: 1fr;
-    padding-left: 18px;
+    gap: 0;
+    padding: 14px 14px 14px 18px;
   }
 
   .client-work-row {
     grid-template-columns: 1fr;
-    padding-left: 18px;
+    gap: 0;
+    padding: 14px 14px 14px 18px;
   }
 
   .opportunity-work-row {
     grid-template-columns: 1fr;
-    padding-left: 18px;
+    gap: 0;
+    padding: 14px 14px 14px 18px;
+  }
+
+  .pipeline-cell,
+  .client-work-cell,
+  .opportunity-work-cell {
+    gap: 6px;
+    padding: 10px 0;
+  }
+
+  .pipeline-cell + .pipeline-cell,
+  .client-work-cell + .client-work-cell,
+  .opportunity-work-cell + .opportunity-work-cell {
+    border-top: 1px solid rgba(71, 88, 107, 0.08);
+  }
+
+  .pipeline-cell::before,
+  .client-work-cell::before,
+  .opportunity-work-cell::before {
+    content: attr(data-label);
+    display: block;
+    color: #6a7a89;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .pipeline-cell.contact,
+  .client-work-cell.contact,
+  .opportunity-work-cell.contact {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .pipeline-contact-copy {
+    min-width: 0;
+  }
+
+  .pipeline-row.compact .pipeline-cell strong,
+  .pipeline-row.compact .pipeline-cell p,
+  .pipeline-row.compact .pipeline-cell span,
+  .pipeline-row.compact .pipeline-cell small,
+  .client-work-row.minimal .client-work-cell strong,
+  .client-work-row.minimal .client-work-cell p,
+  .client-work-row.minimal .client-work-cell span,
+  .client-work-row.minimal .client-work-cell small,
+  .opportunity-work-row.minimal .opportunity-work-cell strong,
+  .opportunity-work-row.minimal .opportunity-work-cell p,
+  .opportunity-work-row.minimal .opportunity-work-cell span,
+  .opportunity-work-row.minimal .opportunity-work-cell small {
+    overflow: visible;
+    text-overflow: initial;
+    white-space: normal;
   }
 
   .client-inline-panel {
-    padding-right: 18px;
+    padding-right: 14px;
   }
 
   .opportunity-inline-panel {
-    padding-right: 18px;
+    padding-right: 14px;
+  }
+
+  .dashboard-inline-actions {
+    padding-right: 14px;
   }
 
   .pipeline-row .pipeline-cell:nth-child(6),
@@ -2408,12 +2590,6 @@
     grid-column: auto;
   }
 
-  .pipeline-cell.contact {
-    flex-direction: row;
-  }
-
-  .client-work-cell.contact,
-  .opportunity-work-cell.contact,
   .prospect-card-header,
   .client-field-filter-form,
   .client-interest-input-row {
@@ -2429,5 +2605,88 @@
   .opportunity-image-fallback {
     width: 100%;
     height: 260px;
+  }
+
+  .artwork-preview-media,
+  .whatsapp-preview-media {
+    min-height: 220px;
+  }
+
+  .whatsapp-recipient-row {
+    grid-template-columns: 1fr;
+  }
+
+  .whatsapp-recipient-select {
+    padding-top: 0;
+  }
+
+  .whatsapp-recipient-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 540px) {
+  .main-panel,
+  .sidebar {
+    padding: 14px;
+  }
+
+  .brand-logo {
+    width: 116px;
+  }
+
+  .page-header h1,
+  .login-card h1 {
+    font-size: clamp(1.8rem, 8vw, 2.35rem);
+  }
+
+  .metric-grid,
+  .summary-bar,
+  .admin-summary,
+  .three-column-grid,
+  .prospect-strip,
+  .client-filter-grid,
+  .opportunity-message-grid,
+  .client-editor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-card,
+  .dashboard-card,
+  .metric-tile,
+  .opportunity-summary-card,
+  .signed-in-panel,
+  .loading-card,
+  .login-card {
+    padding: 14px;
+  }
+
+  .sidebar-footer .ghost-button.block {
+    width: 100%;
+  }
+
+  .pipeline-row,
+  .client-work-row,
+  .opportunity-work-row {
+    padding: 12px 12px 12px 16px;
+  }
+
+  .pipeline-avatar {
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
+  }
+
+  .hero-panel img,
+  .opportunity-image-fallback,
+  .artwork-preview-media,
+  .whatsapp-preview-media {
+    min-height: 0;
+    height: 200px;
+  }
+
+  .whatsapp-preview-bubble,
+  .whatsapp-preview-poll {
+    padding: 16px 14px 14px;
   }
 }

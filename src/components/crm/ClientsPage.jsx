@@ -10,6 +10,7 @@ import {
 import {
   addDays,
   formatDate,
+  formatDateTime,
   formatCurrency,
   getInitials,
   humanizeToken,
@@ -1127,6 +1128,12 @@ export function ClientExpandedDetails({
                       {opportunity.relatedArtist || "Manual"}{" "}
                       {opportunity.relatedArtwork ? `· ${opportunity.relatedArtwork}` : ""}
                     </small>
+                    {opportunity.recentSignal ? (
+                      <small>
+                        {humanizeToken(opportunity.recentSignal.type)} ·{" "}
+                        {formatDateTime(opportunity.recentSignal.occurredAt)}
+                      </small>
+                    ) : null}
                   </div>
                   <StatusPill tone="info">{opportunity.status.replaceAll("_", " ")}</StatusPill>
                 </button>
@@ -1763,7 +1770,7 @@ function ClientTable({
               >
                 <span className={`priority-stripe ${category}`} aria-hidden="true" />
 
-                <div className="client-work-cell compact contact">
+                <div className="client-work-cell compact contact" data-label="Contact">
                   <div className="pipeline-avatar small">{getInitials(row.displayName)}</div>
                   <div className="pipeline-contact-copy compact">
                     <strong>{row.displayName}</strong>
@@ -1771,22 +1778,22 @@ function ClientTable({
                   </div>
                 </div>
 
-                <div className="client-work-cell compact">
+                <div className="client-work-cell compact" data-label="Follow-up">
                   <strong>{relativeLabel(row.nextFollowUpAt)}</strong>
                   <small>{formatDate(row.nextFollowUpAt)}</small>
                 </div>
 
-                <div className="client-work-cell compact">
+                <div className="client-work-cell compact" data-label="Consultant">
                   <strong>{row.ownerName}</strong>
                   <small>Rating {row.importanceRating || "—"}</small>
                 </div>
 
-                <div className="client-work-cell compact">
+                <div className="client-work-cell compact" data-label="Contact details">
                   <strong>{row.primaryEmail || row.primaryPhone || "No contact details"}</strong>
                   <small>{row.primaryEmail && row.primaryPhone ? row.primaryPhone : "Primary contact"}</small>
                 </div>
 
-                <div className="client-work-cell compact">
+                <div className="client-work-cell compact" data-label="Interests">
                   <strong>{row.artistsOfInterestLabel || "No artist preference recorded"}</strong>
                   <small>
                     {row.activeOpportunityCount
@@ -1797,7 +1804,7 @@ function ClientTable({
                   </small>
                 </div>
 
-                <div className="client-work-cell compact">
+                <div className="client-work-cell compact" data-label="Status">
                   <strong>{statusPills[0]?.label || "No flags"}</strong>
                   <small>{statusPills[1]?.label || "Expand to work this record"}</small>
                 </div>

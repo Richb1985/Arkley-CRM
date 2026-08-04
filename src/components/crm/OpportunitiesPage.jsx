@@ -392,6 +392,10 @@ function OpportunityExpandedDetails({
               opportunity.signals.map((signal) => (
                 <div className="muted-box compact" key={signal.id}>
                   <strong>{humanizeToken(signal.type)}</strong>
+                  <small>
+                    {signal.occurredAt ? formatDateTime(signal.occurredAt) : "Date and time not recorded"}
+                    {signal.sourceSystem ? ` · ${humanizeToken(signal.sourceSystem)}` : ""}
+                  </small>
                   <p>{signal.explanation}</p>
                 </div>
               ))
@@ -908,7 +912,7 @@ export function OpportunitiesPage({
                     >
                       <span className={`priority-stripe ${rowCategory}`} aria-hidden="true" />
 
-                      <div className="opportunity-work-cell compact contact">
+                      <div className="opportunity-work-cell compact contact" data-label="Contact">
                         <div className="pipeline-avatar small">
                           {getInitials(opportunity.client.displayName)}
                         </div>
@@ -921,27 +925,27 @@ export function OpportunitiesPage({
                         </div>
                       </div>
 
-                      <div className="opportunity-work-cell compact">
+                      <div className="opportunity-work-cell compact" data-label="Follow-up">
                         <strong>{relativeLabel(getOpportunityDueDate(opportunity))}</strong>
                         <small>{formatDate(getOpportunityDueDate(opportunity))}</small>
                       </div>
 
-                      <div className="opportunity-work-cell compact">
+                      <div className="opportunity-work-cell compact" data-label="Owner">
                         <strong>{opportunity.owner?.name || "Unassigned"}</strong>
                         <small>Rating {opportunity.client.importanceRating || "—"}</small>
                       </div>
 
-                      <div className="opportunity-work-cell compact">
+                      <div className="opportunity-work-cell compact" data-label="Source">
                         <strong>{humanizeToken(opportunity.sourceType)}</strong>
                         <small>{opportunity.relatedArtwork || opportunity.title}</small>
                       </div>
 
-                      <div className="opportunity-work-cell compact">
+                      <div className="opportunity-work-cell compact" data-label="Stage">
                         <StageBadge status={opportunity.status} />
                         <small>{trafficLightMeta.label}</small>
                       </div>
 
-                      <div className="opportunity-work-cell compact">
+                      <div className="opportunity-work-cell compact" data-label="Next step">
                         <strong>{opportunity.nextFollowUp?.reason || opportunity.reasonSummary}</strong>
                         <small>{opportunity.signals[0]?.explanation || "Expand to work this opportunity"}</small>
                       </div>

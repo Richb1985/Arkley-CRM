@@ -396,7 +396,7 @@ function ArtistSuggestionsTable({
               >
                 <PriorityStripe category={item.category} />
 
-                <div className="pipeline-cell compact contact">
+                <div className="pipeline-cell compact contact" data-label="Contact">
                   <div className="pipeline-avatar small">{getInitials(item.displayName)}</div>
                   <div className="pipeline-contact-copy compact">
                     <strong>{item.displayName}</strong>
@@ -409,12 +409,12 @@ function ArtistSuggestionsTable({
                   </div>
                 </div>
 
-                <div className="pipeline-cell compact actions">
+                <div className="pipeline-cell compact actions" data-label="Why now">
                   <strong>{item.reasons[0]?.label || "Possible fit"}</strong>
                   <small>{item.reasons.slice(1, 3).map((reason) => reason.label).join(" · ") || "Relevant past activity found"}</small>
                 </div>
 
-                <div className="pipeline-cell compact">
+                <div className="pipeline-cell compact" data-label="Due">
                   <strong>{formatCurrency(item.lifetimeSpend || 0)}</strong>
                   <span>{item.orderCount ? `${item.orderCount} total orders` : "No past orders"}</span>
                   <small>
@@ -426,7 +426,7 @@ function ArtistSuggestionsTable({
                   </small>
                 </div>
 
-                <div className="pipeline-cell compact">
+                <div className="pipeline-cell compact" data-label="Owner">
                   <strong>{item.lastPersonalContactAt ? relativeLabel(item.lastPersonalContactAt) : "No contact logged"}</strong>
                   <span>{formatDate(item.lastPersonalContactAt)}</span>
                   <small>
@@ -434,7 +434,7 @@ function ArtistSuggestionsTable({
                   </small>
                 </div>
 
-                <div className="pipeline-cell compact">
+                <div className="pipeline-cell compact" data-label="Reach out">
                   <div className="artist-match-pill-row">
                     {item.reasons.slice(0, 3).map((reason) => (
                       <StatusPill key={reason.id} tone={reason.tone}>
@@ -451,7 +451,7 @@ function ArtistSuggestionsTable({
                   </small>
                 </div>
 
-                <div className="pipeline-cell compact actions">
+                <div className="pipeline-cell compact actions" data-label="Next step">
                   <button
                     className="ghost-button small"
                     onClick={(event) => {

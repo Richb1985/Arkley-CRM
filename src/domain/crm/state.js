@@ -989,10 +989,17 @@ export function buildClientView(state, clientId) {
   const client = getClientById(state, clientId)
   if (!client) return null
   const purchaseSummary = buildClientPurchaseSummary(state, clientId)
-  const opportunities = getClientOpportunities(state, clientId).map((opportunity) => ({
-    ...opportunity,
-    trafficLight: deriveOpportunityTrafficLight(opportunity),
-  }))
+  const opportunities = getClientOpportunities(state, clientId).map((opportunity) => {
+    const recentSignal = [...state.opportunitySignals]
+      .filter((signal) => signal.opportunityId === opportunity.id)
+      .sort((left, right) => new Date(right.occurredAt || 0) - new Date(left.occurredAt || 0))[0]
+
+    return {
+      ...opportunity,
+      trafficLight: deriveOpportunityTrafficLight(opportunity),
+      recentSignal: recentSignal || null,
+    }
+  })
 
   return {
     ...client,
